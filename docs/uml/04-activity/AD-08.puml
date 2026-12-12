@@ -1,0 +1,16 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-08  |  Reports
+footer ZNU Library   /   SRS BR-6,9,10
+start
+:Count requests and loans;
+:Average receipt minus start over completed loans only;
+:Group loans by student;
+:Separate open overdue loans from late returns;
+:Produce per-student history and counts;
+:Keep positive late return counts for ranking;
+:Sort count descending then username ascending;
+:Take first ten;
+stop
+@enduml

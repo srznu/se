@@ -1,0 +1,16 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-02  |  Login
+footer ZNU Library   /   SRS G1
+start
+:Login input;
+:Verify role and salted password hash;
+if (All checks pass?) then (yes)
+:Issue session even for inactive student;
+:Return session;
+else (no)
+:Show error without mutation;
+endif
+stop
+@enduml

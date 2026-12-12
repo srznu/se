@@ -1,0 +1,17 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-06  |  Return
+footer ZNU Library   /   SRS FR-3.8
+start
+:Return input;
+:Find active loan;
+if (All checks pass?) then (yes)
+:Record receipt date and employee, free copy and increment received;
+:Late days = max(0, receipt minus end);
+:Commit changes or roll back on failure;
+else (no)
+:Show error without mutation;
+endif
+stop
+@enduml

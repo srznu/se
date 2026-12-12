@@ -1,0 +1,28 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-07  |  Register book
+footer ZNU Library   /   SRS FR-3.3
+autonumber
+actor Employee
+Employee -> UI : Register book
+UI -> API : POST /employees/{u}/books
+API -> AuthService : require matching session and role or abort
+group Locked mutation
+API -> LibraryService : Validate title, author, year and ISBN
+alt Invalid metadata
+LibraryService --> API : reject
+API --> UI : JSON error
+else valid
+LibraryService -> LibraryService : Assign copy ID and increment registered
+LibraryService --> API : result
+API -> Storage : save snapshot in transaction
+break write failed
+Storage --> API : rollback
+API --> UI : error and restore prior state
+end
+Storage --> API : committed
+API --> UI : JSON success
+end
+end
+@enduml

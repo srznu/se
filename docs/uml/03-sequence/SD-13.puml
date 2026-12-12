@@ -1,0 +1,26 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-13  |  Persistence
+footer ZNU Library   /   SRS 5.4 / G9 / G14
+Bootstrap -> Storage : load(configured path)
+Storage -> SQLite : read snapshot
+alt first run
+Bootstrap -> Manager : request initial password
+Bootstrap -> Storage : save initialized state without sample data
+else valid snapshot
+Storage --> Bootstrap : restore accounts, books, requests and loans
+else unreadable
+Storage --> Bootstrap : abort startup without overwrite
+end
+group After each mutation
+API -> Storage : save(state)
+Storage -> SQLite : begin and write snapshot
+alt success
+Storage -> SQLite : commit
+else failure
+Storage -> SQLite : rollback
+Storage --> API : restore prior state and report error
+end
+end
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-08  |  Edit book
+footer ZNU Library   /   SRS FR-3.4
+autonumber
+actor Employee
+Employee -> UI : Edit book
+UI -> API : PUT /employees/{u}/books/{id}
+API -> AuthService : require matching session and role or abort
+group Locked mutation
+API -> LibraryService : Validate selected ID and fields
+alt Unknown ID or invalid fields
+LibraryService --> API : reject
+API --> UI : JSON error
+else valid
+LibraryService -> LibraryService : Update metadata preserving copy ID
+LibraryService --> API : result
+API -> Storage : save snapshot in transaction
+break write failed
+Storage --> API : rollback
+API --> UI : error and restore prior state
+end
+Storage --> API : committed
+API --> UI : JSON success
+end
+end
+@enduml

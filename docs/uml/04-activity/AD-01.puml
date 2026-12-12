@@ -1,0 +1,16 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-01  |  Registration
+footer ZNU Library   /   SRS FR-1.1
+start
+:Registration input;
+:Check username, password, name and student number;
+if (All checks pass?) then (yes)
+:Salt and hash password then create active student;
+:Commit changes or roll back on failure;
+else (no)
+:Show error without mutation;
+endif
+stop
+@enduml

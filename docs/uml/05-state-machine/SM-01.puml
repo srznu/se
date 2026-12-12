@@ -1,0 +1,10 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SM-01  |  Student
+footer ZNU Library   /   SRS BR-1
+[*] --> Active
+Active --> Inactive : employee disables
+Inactive --> Active : employee enables
+Inactive : Login allowed, new requests denied
+@enduml

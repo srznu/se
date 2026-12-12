@@ -1,0 +1,32 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title UC-04  |  Employee
+footer ZNU Library   /   SRS 6.2.4
+left to right direction
+actor Employee
+rectangle "University Library" {
+usecase "Sign in" as U0
+usecase "Change password" as U1
+usecase "Register book" as U2
+usecase "Search catalog" as U3
+usecase "Edit book" as U4
+usecase "List pending requests" as U5
+usecase "Approve request" as U6
+usecase "List active loans" as U7
+usecase "Receive return" as U8
+usecase "View student history and delays" as U9
+usecase "Set student status" as U10
+}
+Employee -- U0
+Employee -- U1
+Employee -- U2
+Employee -- U3
+Employee -- U4
+Employee -- U5
+Employee -- U6
+Employee -- U7
+Employee -- U8
+Employee -- U9
+Employee -- U10
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-03  |  Circulation
+footer ZNU Library   /   SRS BR-2..6
+skinparam classAttributeIconSize 0
+class Book {
+-id: long
+-title: String
+-author: String
+-year: int
+-isbn: String
++available(): boolean
+}
+class LoanRequest {
+-id: long
+-start: LocalDate
+-end: LocalDate
+-approved: boolean
++eligible(today: LocalDate): boolean
+}
+class Loan {
+-id: long
+-returned: LocalDate [0..1]
++overdue(today: LocalDate): boolean
++lateDays(): long
+}
+Book "1" -- "*" LoanRequest
+Student "1" -- "*" LoanRequest
+LoanRequest "1" -- "0..1" Loan
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title PK-01  |  Packages
+footer ZNU Library   /   SRS 5.2
+package znulib {
+class UniversityLibrarySystem
+package ui {}
+package rest {}
+package service {}
+package statistics {}
+package model {}
+package storage {}
+package util {}
+UniversityLibrarySystem ..> ui
+UniversityLibrarySystem ..> rest
+UniversityLibrarySystem ..> storage
+rest ..> service
+rest ..> statistics
+rest ..> storage
+service ..> model
+service ..> util
+statistics ..> model
+storage ..> model
+}
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-01  |  Registration
+footer ZNU Library   /   SRS FR-1.1
+autonumber
+actor Student
+Student -> UI : Registration
+UI -> API : POST /students
+group Locked mutation
+API -> LibraryService : Check username, password, name and student number
+alt Missing field or duplicate username
+LibraryService --> API : reject
+API --> UI : JSON error
+else valid
+LibraryService -> LibraryService : Salt and hash password then create active student
+LibraryService --> API : result
+API -> Storage : save snapshot in transaction
+break write failed
+Storage --> API : rollback
+API --> UI : error and restore prior state
+end
+Storage --> API : committed
+API --> UI : JSON success
+end
+end
+@enduml

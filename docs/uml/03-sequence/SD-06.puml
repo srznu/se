@@ -1,0 +1,28 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-06  |  Return
+footer ZNU Library   /   SRS FR-3.8
+autonumber
+actor Employee
+Employee -> UI : Return
+UI -> API : POST /employees/{u}/loans/{id}/return
+API -> AuthService : require matching session and role or abort
+group Locked mutation
+API -> LibraryService : Find active loan
+alt Missing or already returned
+LibraryService --> API : reject
+API --> UI : JSON error
+else valid
+LibraryService -> LibraryService : Record receipt date and employee, free copy and increment received
+LibraryService --> API : result
+API -> Storage : save snapshot in transaction
+break write failed
+Storage --> API : rollback
+API --> UI : error and restore prior state
+end
+Storage --> API : committed
+API --> UI : JSON success
+end
+end
+@enduml

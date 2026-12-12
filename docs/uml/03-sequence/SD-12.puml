@@ -1,0 +1,22 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-12  |  Loan reports
+footer ZNU Library   /   SRS FR-4.3 / FR-4.4
+autonumber
+actor Manager
+Manager -> UI : Loan reports
+UI -> API : GET /manager/statistics/loans and GET /manager/statistics/students
+API -> AuthService : require matching session and role or abort
+group Read or authenticate
+API -> Statistics : Aggregate requests, loans and student histories
+alt Report unavailable
+Statistics --> API : reject
+API --> UI : JSON error
+else valid
+Statistics -> Statistics : Return totals, mean completed days, student metrics and top ten
+Statistics --> API : result
+API --> UI : JSON success
+end
+end
+@enduml

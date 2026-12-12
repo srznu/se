@@ -1,0 +1,18 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-07  |  Catalog
+footer ZNU Library   /   SRS FR-3.3 / FR-3.4
+start
+if (New copy?) then (yes)
+:Validate metadata or abort;
+:Assign unique ID even for repeated ISBN;
+:Increment employee registration count;
+else (edit)
+:Search and select copy;
+:Validate changes or abort;
+:Preserve ID and loan links;
+endif
+:Save atomically;
+stop
+@enduml

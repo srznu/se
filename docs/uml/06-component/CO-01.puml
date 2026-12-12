@@ -1,0 +1,19 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CO-01  |  Components
+footer ZNU Library   /   SRS 5.2
+[Browser UI] --> [REST] : JSON
+[REST] --> [Authentication]
+[REST] --> [Library service]
+[REST] --> [Statistics]
+[Library service] --> [Domain]
+[Statistics] --> [Domain]
+[Authentication] --> [Domain]
+[REST] --> [Storage] : save after mutation
+[Storage] --> [Domain] : snapshot
+database SQLite
+[Storage] --> SQLite : JDBC
+[Bootstrap] --> [Storage] : load
+[Bootstrap] --> [REST] : register
+@enduml

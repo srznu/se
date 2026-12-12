@@ -1,0 +1,19 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-05  |  Storage
+footer ZNU Library   /   SRS 5.2 / 6.4.3
+skinparam classAttributeIconSize 0
+interface Storage {
++load(): LibraryState
++save(state: LibraryState): void
+}
+Storage <|.. SQLiteStorage
+SQLiteStorage : -path: Path
+SQLiteStorage --> Connection : JDBC transaction
+Storage ..> LibraryState
+LibraryState "1" o-- "*" Account
+LibraryState "1" o-- "*" Book
+LibraryState "1" o-- "*" LoanRequest
+LibraryState "1" o-- "*" Loan
+@enduml

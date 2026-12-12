@@ -1,0 +1,29 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-07  |  REST projections
+footer ZNU Library   /   SRS 6.4.1 / G3
+skinparam classAttributeIconSize 0
+GuestResource ..> PublicBook
+PublicBook : +title: String
+PublicBook : +author: String
+PublicBook : +year: int
+PublicBook : +isbn: String
+PublicBook <|-- BookView
+BookView : +id: long
+BookView : +available: boolean
+BookResource ..> BookView
+GuestResource --> LibraryService
+BookResource --> LibraryService
+StudentResource --> LibraryService
+EmployeeResource --> LibraryService
+ManagerResource --> Statistics
+ManagerResource --> LibraryService
+StudentResource ..> Registration
+Registration : +username: String
+Registration : +password: String
+Registration : +name: String
+Registration : +studentNumber: String
+Student : -name: String
+Student : -studentNumber: String
+@enduml

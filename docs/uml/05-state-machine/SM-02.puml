@@ -1,0 +1,11 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SM-02  |  Copy
+footer ZNU Library   /   SRS BR-3
+[*] --> Available
+Available --> Available : submit request
+Available --> OnLoan : approve eligible request
+OnLoan --> Available : receive
+OnLoan : Block requests and other approvals
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-03  |  Search
+footer ZNU Library   /   SRS FR-1.3 / FR-2.2
+start
+if (Guest?) then (yes)
+:Partial title, ignore case;
+:Expose title, author, year and ISBN only;
+else (no)
+:AND partial case-insensitive title and author with exact year;
+:Use all books if no filters;
+:Include ID and availability;
+endif
+:Show results or empty list;
+stop
+@enduml

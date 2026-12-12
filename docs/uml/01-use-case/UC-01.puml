@@ -1,0 +1,60 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title UC-01  |  Overview
+footer ZNU Library   /   SRS 4 / 7.2
+left to right direction
+actor Student
+actor Guest
+actor Employee
+actor Manager
+rectangle "University Library" {
+usecase "Register" as U0
+usecase "Sign in" as U1
+usecase "Change password" as U2
+usecase "Search catalog" as U3
+usecase "Request loan" as U4
+usecase "View own loans" as U5
+usecase "Count students" as U6
+usecase "Search public titles" as U7
+usecase "View public statistics" as U8
+usecase "Register book" as U9
+usecase "Edit book" as U10
+usecase "List pending requests" as U11
+usecase "Approve request" as U12
+usecase "List active loans" as U13
+usecase "Receive return" as U14
+usecase "View student history and delays" as U15
+usecase "Set student status" as U16
+usecase "Create employee" as U17
+usecase "Review employee counters" as U18
+usecase "Loan statistics" as U19
+usecase "Top ten late students" as U20
+}
+Student -- U0
+Student -- U1
+Student -- U2
+Student -- U3
+Student -- U4
+Student -- U5
+Guest -- U6
+Guest -- U7
+Guest -- U8
+Employee -- U1
+Employee -- U2
+Employee -- U9
+Employee -- U3
+Employee -- U10
+Employee -- U11
+Employee -- U12
+Employee -- U13
+Employee -- U14
+Employee -- U15
+Employee -- U16
+Manager -- U1
+Manager -- U2
+Manager -- U17
+Manager -- U18
+Manager -- U19
+Manager -- U20
+@enduml

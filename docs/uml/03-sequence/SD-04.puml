@@ -1,0 +1,28 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-04  |  Request
+footer ZNU Library   /   SRS FR-1.4
+autonumber
+actor Student
+Student -> UI : Request
+UI -> API : POST /students/{u}/loan-requests
+API -> AuthService : require matching session and role or abort
+group Locked mutation
+API -> LibraryService : Check active student, available copy and date range
+alt Inactive, unavailable or invalid dates
+LibraryService --> API : reject
+API --> UI : JSON error
+else valid
+LibraryService -> LibraryService : Create pending request
+LibraryService --> API : result
+API -> Storage : save snapshot in transaction
+break write failed
+Storage --> API : rollback
+API --> UI : error and restore prior state
+end
+Storage --> API : committed
+API --> UI : JSON success
+end
+end
+@enduml

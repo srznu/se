@@ -1,0 +1,16 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-05  |  Approval
+footer ZNU Library   /   SRS FR-3.5
+start
+:Approval input;
+:Recheck pending, free copy and start today or yesterday;
+if (All checks pass?) then (yes)
+:Approve, open loan for same dates and increment approved once;
+:Commit changes or roll back on failure;
+else (no)
+:Show error without mutation;
+endif
+stop
+@enduml

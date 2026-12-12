@@ -1,0 +1,16 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title UC-03  |  Guest
+footer ZNU Library   /   SRS 6.2.3
+left to right direction
+actor Guest
+rectangle "University Library" {
+usecase "Count students" as U0
+usecase "Search public titles" as U1
+usecase "View public statistics" as U2
+}
+Guest -- U0
+Guest -- U1
+Guest -- U2
+@enduml

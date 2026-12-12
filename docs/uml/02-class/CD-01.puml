@@ -1,0 +1,14 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-01  |  Domain
+footer ZNU Library   /   SRS 7.3
+skinparam classAttributeIconSize 0
+Student "1" -- "0..*" LoanRequest : submits
+Book "1" -- "0..*" LoanRequest : targets
+LoanRequest "1" -- "0..1" Loan : approval
+Employee "1" -- "0..*" Loan : approves
+Employee "0..1" -- "0..*" Loan : receives
+Manager "1" -- "0..*" Employee : creates
+note bottom of Book : One physical copy per ID. At most one open loan.
+@enduml

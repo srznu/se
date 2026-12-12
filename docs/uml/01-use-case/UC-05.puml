@@ -1,0 +1,22 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title UC-05  |  Manager
+footer ZNU Library   /   SRS 6.2.5
+left to right direction
+actor Manager
+rectangle "University Library" {
+usecase "Sign in" as U0
+usecase "Change password" as U1
+usecase "Create employee" as U2
+usecase "Review employee counters" as U3
+usecase "Loan statistics" as U4
+usecase "Top ten late students" as U5
+}
+Manager -- U0
+Manager -- U1
+Manager -- U2
+Manager -- U3
+Manager -- U4
+Manager -- U5
+@enduml

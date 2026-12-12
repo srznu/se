@@ -1,0 +1,22 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-06  |  Reports
+footer ZNU Library   /   SRS BR-6,9..11
+skinparam classAttributeIconSize 0
+class Statistics {
++meanDuration(): double
++topLate(): List<StudentReport>
++history(s: Student): StudentReport
++performance(e: Employee): Counters
+}
+Statistics --> LibraryState
+Statistics ..> StudentReport
+Statistics ..> Counters
+StudentReport : +history: List<Loan>
+StudentReport : +lateReturns: int
+StudentReport : +overdue: int
+Counters : +registered: int
+Counters : +approved: int
+Counters : +received: int
+@enduml

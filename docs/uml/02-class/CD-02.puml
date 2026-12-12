@@ -1,0 +1,22 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-02  |  Accounts
+footer ZNU Library   /   SRS BR-1,7,8,11
+skinparam classAttributeIconSize 0
+abstract class Account {
+-username: String
+-saltedHash: String
++verify(password: String): boolean
++changePassword(old: String, next: String): void
+}
+Account <|-- Student
+Account <|-- Employee
+Account <|-- Manager
+Student : -active: boolean
+Student : +setActive(value: boolean): void
+Employee : -registered: int
+Employee : -approved: int
+Employee : -received: int
+note right of Manager : Exactly one account
+@enduml

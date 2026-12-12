@@ -1,0 +1,25 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title DP-01  |  Deployment
+footer ZNU Library   /   SRS 5.4
+node Client {
+artifact Browser
+}
+node "Server host" {
+node "Single JVM" {
+artifact "library-system.jar" {
+[Jetty]
+[Web assets]
+[JAX-RS]
+[SQLite JDBC]
+}
+}
+database "library.db" as DB
+}
+Browser --> [Jetty] : HTTP on configured port
+[Jetty] --> [Web assets] : /ui
+[Jetty] --> [JAX-RS] : /api
+[JAX-RS] --> [SQLite JDBC] : via storage
+[SQLite JDBC] --> DB : local file
+@enduml

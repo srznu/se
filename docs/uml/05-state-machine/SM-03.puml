@@ -1,0 +1,13 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SM-03  |  Loan lifecycle
+footer ZNU Library   /   SRS 7.4 / BR-2..6
+[*] --> Pending : valid request
+Pending --> Pending : failed eligibility check
+Pending --> OnLoan : approve once [free and start today or yesterday]
+OnLoan : Overdue if today > end
+OnLoan --> Returned : receive once
+Returned : Late if receipt > end
+Returned --> [*]
+@enduml

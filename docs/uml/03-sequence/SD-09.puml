@@ -1,0 +1,28 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-09  |  Student status
+footer ZNU Library   /   SRS FR-3.7
+autonumber
+actor Employee
+Employee -> UI : Student status
+UI -> API : PUT /employees/{u}/students/{s}/active
+API -> AuthService : require matching session and role or abort
+group Locked mutation
+API -> LibraryService : Find student
+alt Unknown student
+LibraryService --> API : reject
+API --> UI : JSON error
+else valid
+LibraryService -> LibraryService : Set active flag preserving loans
+LibraryService --> API : result
+API -> Storage : save snapshot in transaction
+break write failed
+Storage --> API : rollback
+API --> UI : error and restore prior state
+end
+Storage --> API : committed
+API --> UI : JSON success
+end
+end
+@enduml

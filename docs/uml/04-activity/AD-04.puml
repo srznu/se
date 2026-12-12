@@ -1,0 +1,16 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title AD-04  |  Request
+footer ZNU Library   /   SRS FR-1.4
+start
+:Request input;
+:Check active student, available copy and date range;
+if (All checks pass?) then (yes)
+:Create pending request;
+:Commit changes or roll back on failure;
+else (no)
+:Show error without mutation;
+endif
+stop
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-11  |  Performance
+footer ZNU Library   /   SRS FR-4.2
+autonumber
+actor Manager
+Manager -> UI : Performance
+UI -> API : GET /manager/employees
+API -> AuthService : require matching session and role or abort
+group Read or authenticate
+API -> Statistics : Read employee counters
+alt Report unavailable
+Statistics --> API : reject
+API --> UI : JSON error
+else valid
+Statistics -> Statistics : List registered, approved and received per employee
+Statistics --> API : result
+API --> UI : JSON success
+end
+end
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title SD-02  |  Login
+footer ZNU Library   /   SRS G1
+autonumber
+actor Account
+Account -> UI : Login
+UI -> API : POST /login
+group Read or authenticate
+API -> AuthService : Verify role and salted password hash
+alt Invalid credentials
+AuthService --> API : reject
+API --> UI : JSON error
+else valid
+AuthService -> AuthService : Issue session even for inactive student
+AuthService --> API : result
+API --> UI : JSON success
+end
+end
+@enduml

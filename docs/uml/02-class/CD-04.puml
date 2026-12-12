@@ -1,0 +1,20 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title CD-04  |  Services
+footer ZNU Library   /   SRS 5.2 / 6.2
+skinparam classAttributeIconSize 0
+class LibraryService {
++register(input: Registration): Student
++search(filter: Filter): List<Book>
++request(s: Student, b: Book, start: LocalDate, end: LocalDate): LoanRequest
++approve(e: Employee, r: LoanRequest): Loan
++receive(e: Employee, l: Loan): void
++setActive(s: Student, active: boolean): void
++createEmployee(m: Manager, input: Registration): Employee
+}
+LibraryService --> LibraryState
+AuthService --> LibraryState
+AuthService : +login(role: Role, user: String, password: String): Session
+AuthService : +authorize(session: Session, role: Role, user: String): boolean
+@enduml

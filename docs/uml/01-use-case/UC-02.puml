@@ -1,0 +1,22 @@
+@startuml
+!theme cerulean
+skinparam shadowing false
+title UC-02  |  Student
+footer ZNU Library   /   SRS 6.2.2
+left to right direction
+actor Student
+rectangle "University Library" {
+usecase "Register" as U0
+usecase "Sign in" as U1
+usecase "Change password" as U2
+usecase "Search catalog" as U3
+usecase "Request loan" as U4
+usecase "View own loans" as U5
+}
+Student -- U0
+Student -- U1
+Student -- U2
+Student -- U3
+Student -- U4
+Student -- U5
+@enduml
