@@ -1,0 +1,1667 @@
+openapi: 3.0.3
+info:
+  title: کتابخانه دانشگاه
+  version: 1.0.0
+  description: قرارداد هدف نسخهٔ ۱.۰. نقش مجاز در x-roles آمده است. هویت توکن باید با {u} یکسان باشد. تغییرات
+    پیش از پاسخ موفق به صورت اتمی ذخیره می‌شوند. خطا وضعیت را تغییر نمی‌دهد.
+servers:
+- url: /api
+security:
+- bearerAuth: []
+paths:
+  /login:
+    post:
+      operationId: login
+      tags:
+      - login
+      summary: ورود با نقش و نام کاربری
+      description: دانشجوی غیرفعال نیز وارد می‌شود. در خطا علت دقیق نامعتبر بودن مشخصات فاش نمی‌شود. (FR-1.2
+        / FR-3.1 / G1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example:
+                accessToken: demo-token
+                tokenType: Bearer
+                role: student
+                username: student01
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '500':
+          $ref: '#/components/responses/E500'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            example:
+              username: student01
+              password: demo-only
+              role: student
+  /students:
+    post:
+      operationId: register
+      tags:
+      - students
+      summary: ثبت‌نام دانشجو
+      description: نام کاربری تکراری میان دانشجویان تعارض است. حساب تازه فعال است. (FR-1.1.x)
+      responses:
+        '201':
+          description: ایجاد شد
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+              example:
+                username: student01
+                name: سارا رضایی
+                studentNumber: '402123456'
+                active: true
+        '400':
+          $ref: '#/components/responses/E400'
+        '409':
+          $ref: '#/components/responses/E409'
+        '500':
+          $ref: '#/components/responses/E500'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+            example:
+              username: student01
+              name: سارا رضایی
+              studentNumber: '402123456'
+              password: demo-only
+  /books:
+    get:
+      operationId: searchBooks
+      tags:
+      - books
+      summary: جست‌وجوی کتاب
+      description: عنوان و نویسنده جزئی و بدون حساسیت به بزرگی حروف، سال دقیق و ترکیب شرط‌ها با AND است. بدون
+        شرط همهٔ نسخه‌ها بازمی‌گردند. (FR-1.3.x، FR-3.4.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+              example:
+              - title: مهندسی نرم‌افزار
+                author: سامرویل
+                year: 2016
+                isbn: '9780133943030'
+                id: 7
+                available: true
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - student
+      - employee
+      parameters:
+      - in: query
+        name: title
+        schema:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+      - in: query
+        name: year
+        schema:
+          type: integer
+          minimum: 1
+          example: 2016
+      - in: query
+        name: author
+        schema:
+          type: string
+          minLength: 1
+          example: سامرویل
+  /students/{u}/loan-requests:
+    post:
+      operationId: requestLoan
+      tags:
+      - students
+      summary: درخواست امانت
+      description: دانشجوی غیرفعال 403، نسخهٔ در امانت 409 و پایان پیش از شروع 400 می‌گیرد. درخواست موجودی
+        را تغییر نمی‌دهد. (FR-1.4.x)
+      responses:
+        '201':
+          description: ایجاد شد
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingRequest'
+              example:
+                bookId: 7
+                start: '2026-12-12'
+                end: '2026-12-19'
+                id: 31
+                student: student01
+                status: Pending
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - student
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: student01
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestInput'
+            example:
+              bookId: 7
+              start: '2026-12-12'
+              end: '2026-12-19'
+  /students/{u}/loans:
+    get:
+      operationId: myLoans
+      tags:
+      - students
+      summary: تاریخچهٔ من
+      description: فقط امانت‌های جاری و بازگشتی صاحب توکن. (FR-1.5)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Loan'
+              example:
+              - bookId: 7
+                start: '2026-12-12'
+                end: '2026-12-19'
+                id: 45
+                requestId: 31
+                student: student01
+                title: مهندسی نرم‌افزار
+                approvedBy: employee01
+                status: Returned
+                returned: '2026-12-21'
+                receivedBy: employee01
+                lateDays: 2
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - student
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: student01
+  /students/{u}/password:
+    put:
+      operationId: studentPassword
+      tags:
+      - students
+      summary: تغییر رمز دانشجو
+      description: رمز قبلی بررسی می‌شود و پس از موفقیت فقط رمز جدید معتبر است. (FR-1.6)
+      responses:
+        '204':
+          description: رمز تغییر کرد. پاسخ بدنه ندارد.
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - student
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: student01
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+            example:
+              oldPassword: demo-only
+              newPassword: new-demo-only
+  /guest/students/count:
+    get:
+      operationId: studentCount
+      tags:
+      - guest
+      summary: شمار دانشجویان
+      description: تعداد کل حساب‌های دانشجویی. (FR-2.1.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentCount'
+              example:
+                count: 1
+        '400':
+          $ref: '#/components/responses/E400'
+        '500':
+          $ref: '#/components/responses/E500'
+      security: []
+  /guest/books:
+    get:
+      operationId: guestBooks
+      tags:
+      - guest
+      summary: جست‌وجوی عمومی
+      description: فقط عنوان به صورت جزئی و بدون حساسیت به بزرگی حروف. شناسه، موجودی و اطلاعات کاربران نمایش
+        داده نمی‌شود. (FR-2.2.x)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicBook'
+              example:
+              - title: مهندسی نرم‌افزار
+                author: سامرویل
+                year: 2016
+                isbn: '9780133943030'
+        '400':
+          $ref: '#/components/responses/E400'
+        '500':
+          $ref: '#/components/responses/E500'
+      security: []
+      parameters:
+      - in: query
+        name: title
+        schema:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+  /guest/statistics:
+    get:
+      operationId: guestStats
+      tags:
+      - guest
+      summary: آمار عمومی
+      description: شمار دانشجو، نسخه، کل امانت‌ها و امانت‌های جاری. (FR-2.3.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestStats'
+              example:
+                students: 1
+                books: 5
+                totalLoans: 1
+                activeLoans: 0
+        '400':
+          $ref: '#/components/responses/E400'
+        '500':
+          $ref: '#/components/responses/E500'
+      security: []
+  /employees/{u}/books:
+    post:
+      operationId: addBook
+      tags:
+      - employees
+      summary: ثبت نسخه
+      description: شابک می‌تواند تکراری باشد. نسخه موجود است و شمارندهٔ ثبت یک واحد افزایش می‌یابد. (FR-3.3.1)
+      responses:
+        '201':
+          description: ایجاد شد
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+              example:
+                title: مهندسی نرم‌افزار
+                author: سامرویل
+                year: 2016
+                isbn: '9780133943030'
+                id: 7
+                available: true
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicBook'
+            example:
+              title: مهندسی نرم‌افزار
+              author: سامرویل
+              year: 2016
+              isbn: '9780133943030'
+  /employees/{u}/books/{id}:
+    put:
+      operationId: editBook
+      tags:
+      - employees
+      summary: ویرایش جزئی نسخه
+      description: فقط فیلدهای ارسالی تغییر می‌کنند. شناسه و موجودی ثابت می‌مانند. (FR-3.4.2)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+              example:
+                title: عنوان تازه
+                author: سامرویل
+                year: 2016
+                isbn: '9780133943030'
+                id: 7
+                available: true
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      - in: path
+        name: id
+        required: true
+        description: شناسهٔ عددی منبع پیش از پارامتر
+        schema:
+          type: integer
+          minimum: 1
+          example: 7
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookChanges'
+            example:
+              title: عنوان تازه
+  /employees/{u}/loan-requests/pending:
+    get:
+      operationId: pendingRequests
+      tags:
+      - employees
+      summary: صف درخواست‌ها
+      description: همهٔ درخواست‌های در انتظار، حتی اگر فعلاً قابل تأیید نباشند. (FR-3.5.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PendingRequest'
+              example:
+              - bookId: 7
+                start: '2026-12-12'
+                end: '2026-12-19'
+                id: 31
+                student: student01
+                status: Pending
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+  /employees/{u}/loan-requests/{id}/approve:
+    post:
+      operationId: approveLoan
+      tags:
+      - employees
+      summary: تأیید درخواست
+      description: شناسه متعلق به درخواست است. شروع باید امروز یا دیروز، نسخه آزاد و درخواست در انتظار باشد.
+        در غیر این صورت 409. امانت با همان بازه ایجاد و درخواست تأیید می‌شود. موجودی و شمارندهٔ تأیید فقط یک
+        بار تغییر می‌کنند. (FR-3.5.2، FR-3.5.3)
+      responses:
+        '201':
+          description: ایجاد شد
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveLoan'
+              example:
+                bookId: 7
+                start: '2026-12-12'
+                end: '2026-12-19'
+                id: 45
+                requestId: 31
+                student: student01
+                title: مهندسی نرم‌افزار
+                approvedBy: employee01
+                status: OnLoan
+                overdue: false
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      - in: path
+        name: id
+        required: true
+        description: شناسهٔ عددی منبع پیش از پارامتر
+        schema:
+          type: integer
+          minimum: 1
+          example: 31
+  /employees/{u}/loans/active:
+    get:
+      operationId: activeLoans
+      tags:
+      - employees
+      summary: امانت‌های جاری
+      description: شامل امانت‌های معوق با overdue برابر true. (FR-3.9)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActiveLoan'
+              example:
+              - bookId: 7
+                start: '2026-12-12'
+                end: '2026-12-19'
+                id: 45
+                requestId: 31
+                student: student01
+                title: مهندسی نرم‌افزار
+                approvedBy: employee01
+                status: OnLoan
+                overdue: false
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+  /employees/{u}/loans/{id}/return:
+    post:
+      operationId: returnLoan
+      tags:
+      - employees
+      summary: دریافت کتاب
+      description: شناسه متعلق به امانت است. تاریخ امروز ثبت، نسخه آزاد و شمارندهٔ دریافت افزوده می‌شود. دریافت
+        مجدد 409 است. تأخیر اختلاف روز دریافت و پایان با حداقل صفر است. (FR-3.8.x)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnedLoan'
+              example:
+                bookId: 7
+                start: '2026-12-12'
+                end: '2026-12-19'
+                id: 45
+                requestId: 31
+                student: student01
+                title: مهندسی نرم‌افزار
+                approvedBy: employee01
+                status: Returned
+                returned: '2026-12-21'
+                receivedBy: employee01
+                lateDays: 2
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      - in: path
+        name: id
+        required: true
+        description: شناسهٔ عددی منبع پیش از پارامتر
+        schema:
+          type: integer
+          minimum: 1
+          example: 45
+  /employees/{u}/students/{s}/report:
+    get:
+      operationId: studentReport
+      tags:
+      - employees
+      summary: گزارش دانشجو
+      description: تاریخچه و آمار دانشجوی هدف. معوق زیرمجموعهٔ جاری است و در شمار بازگشت دیرهنگام نمی‌آید.
+        (FR-3.6.x)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+              example:
+                username: student01
+                totalLoans: 1
+                activeLoans: 0
+                overdue: 0
+                lateReturns: 1
+                history:
+                - bookId: 7
+                  start: '2026-12-12'
+                  end: '2026-12-19'
+                  id: 45
+                  requestId: 31
+                  student: student01
+                  title: مهندسی نرم‌افزار
+                  approvedBy: employee01
+                  status: Returned
+                  returned: '2026-12-21'
+                  receivedBy: employee01
+                  lateDays: 2
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      - in: path
+        name: s
+        required: true
+        description: نام کاربری دانشجوی هدف
+        schema:
+          type: string
+          minLength: 1
+          example: student01
+  /employees/{u}/students/{s}/active:
+    put:
+      operationId: setActive
+      tags:
+      - employees
+      summary: تغییر وضعیت دانشجو
+      description: امانت‌های قبلی حفظ می‌شوند. غیرفعال‌سازی مانع درخواست جدید است. (FR-3.7.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+              example:
+                username: student01
+                name: سارا رضایی
+                studentNumber: '402123456'
+                active: false
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      - in: path
+        name: s
+        required: true
+        description: نام کاربری دانشجوی هدف
+        schema:
+          type: string
+          minLength: 1
+          example: student01
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Activation'
+            example:
+              active: false
+  /employees/{u}/password:
+    put:
+      operationId: employeePassword
+      tags:
+      - employees
+      summary: تغییر رمز کارمند
+      description: رمز قبلی بررسی می‌شود و پس از موفقیت فقط رمز جدید معتبر است. (FR-3.2.1)
+      responses:
+        '204':
+          description: رمز تغییر کرد. پاسخ بدنه ندارد.
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - employee
+      parameters:
+      - in: path
+        name: u
+        required: true
+        description: نام کاربری صاحب توکن
+        schema:
+          type: string
+          minLength: 1
+          example: employee01
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+            example:
+              oldPassword: demo-only
+              newPassword: new-demo-only
+  /manager/employees:
+    post:
+      operationId: addEmployee
+      tags:
+      - manager
+      summary: تعریف کارمند
+      description: فقط مدیر. نام کاربری در میان کارکنان یکتا و شمارنده‌ها در آغاز صفرند. (FR-4.1.1)
+      responses:
+        '201':
+          description: ایجاد شد
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+              example:
+                username: employee01
+                name: علی کریمی
+                registered: 0
+                approved: 0
+                received: 0
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewEmployee'
+            example:
+              username: employee01
+              name: علی کریمی
+              password: demo-only
+    get:
+      operationId: employees
+      tags:
+      - manager
+      summary: عملکرد کارکنان
+      description: تعداد ثبت نسخه، تأیید امانت و دریافت کتاب به تفکیک کارمند. (FR-4.2.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+              example:
+              - username: employee01
+                name: علی کریمی
+                registered: 0
+                approved: 0
+                received: 0
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - manager
+  /manager/statistics/loans:
+    get:
+      operationId: loanStats
+      tags:
+      - manager
+      summary: آمار امانت
+      description: تعداد همهٔ درخواست‌ها، کل امانت‌ها و میانگین فاصلهٔ دریافت از شروع به روز برای بازگشتی‌ها.
+        بدون بازگشت، میانگین صفر است. (FR-4.3.1)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanStats'
+              example:
+                requests: 1
+                totalLoans: 1
+                meanDays: 9
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - manager
+  /manager/statistics/students:
+    get:
+      operationId: studentStats
+      tags:
+      - manager
+      summary: آمار و رتبه‌بندی دانشجویان
+      description: آمار همه و حداکثر ده نفر با بازگشت دیرهنگام مثبت، به ترتیب تعداد نزولی و در تساوی نام کاربری
+        صعودی. (FR-4.4.x)
+      responses:
+        '200':
+          description: موفق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentRanking'
+              example:
+                students:
+                - username: student01
+                  totalLoans: 1
+                  activeLoans: 0
+                  overdue: 0
+                  lateReturns: 1
+                topLate:
+                - username: student01
+                  totalLoans: 1
+                  activeLoans: 0
+                  overdue: 0
+                  lateReturns: 1
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - manager
+  /manager/password:
+    put:
+      operationId: managerPassword
+      tags:
+      - manager
+      summary: تغییر رمز مدیر
+      description: رمز قبلی بررسی می‌شود و پس از موفقیت فقط رمز جدید معتبر است. (FR-4.5)
+      responses:
+        '204':
+          description: رمز تغییر کرد. پاسخ بدنه ندارد.
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '500':
+          $ref: '#/components/responses/E500'
+      x-roles:
+      - manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+            example:
+              oldPassword: demo-only
+              newPassword: new-demo-only
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: student01
+        password:
+          type: string
+          minLength: 1
+          example: demo-only
+          writeOnly: true
+          format: password
+        role:
+          type: string
+          minLength: 1
+          example: student
+          enum:
+          - student
+          - employee
+          - manager
+      required:
+      - username
+      - password
+      - role
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+          example: demo-token
+        tokenType:
+          type: string
+          minLength: 1
+          example: Bearer
+          enum:
+          - Bearer
+        role:
+          type: string
+          minLength: 1
+          example: student
+          enum:
+          - student
+          - employee
+          - manager
+        username:
+          type: string
+          minLength: 1
+          example: student01
+      required:
+      - accessToken
+      - tokenType
+      - role
+      - username
+    PasswordChange:
+      type: object
+      additionalProperties: false
+      properties:
+        oldPassword:
+          type: string
+          minLength: 1
+          example: demo-only
+          writeOnly: true
+          format: password
+        newPassword:
+          type: string
+          minLength: 1
+          example: new-demo-only
+          writeOnly: true
+          format: password
+      required:
+      - oldPassword
+      - newPassword
+    Registration:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: student01
+        name:
+          type: string
+          minLength: 1
+          example: سارا رضایی
+        studentNumber:
+          type: string
+          minLength: 1
+          example: '402123456'
+        password:
+          type: string
+          minLength: 1
+          example: demo-only
+          writeOnly: true
+          format: password
+      required:
+      - username
+      - name
+      - studentNumber
+      - password
+    Student:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: student01
+        name:
+          type: string
+          minLength: 1
+          example: سارا رضایی
+        studentNumber:
+          type: string
+          minLength: 1
+          example: '402123456'
+        active:
+          type: boolean
+          example: true
+      required:
+      - username
+      - name
+      - studentNumber
+      - active
+    Activation:
+      type: object
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+          example: false
+      required:
+      - active
+    NewEmployee:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: employee01
+        name:
+          type: string
+          minLength: 1
+          example: علی کریمی
+        password:
+          type: string
+          minLength: 1
+          example: demo-only
+          writeOnly: true
+          format: password
+      required:
+      - username
+      - name
+      - password
+    Employee:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: employee01
+        name:
+          type: string
+          minLength: 1
+          example: علی کریمی
+        registered:
+          type: integer
+          minimum: 0
+          example: 0
+        approved:
+          type: integer
+          minimum: 0
+          example: 0
+        received:
+          type: integer
+          minimum: 0
+          example: 0
+      required:
+      - username
+      - name
+      - registered
+      - approved
+      - received
+    PublicBook:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+        author:
+          type: string
+          minLength: 1
+          example: سامرویل
+        year:
+          type: integer
+          minimum: 1
+          example: 2016
+        isbn:
+          type: string
+          minLength: 1
+          example: '9780133943030'
+      required:
+      - title
+      - author
+      - year
+      - isbn
+    BookChanges:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+        author:
+          type: string
+          minLength: 1
+          example: سامرویل
+        year:
+          type: integer
+          minimum: 1
+          example: 2016
+        isbn:
+          type: string
+          minLength: 1
+          example: '9780133943030'
+      minProperties: 1
+    Book:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+        author:
+          type: string
+          minLength: 1
+          example: سامرویل
+        year:
+          type: integer
+          minimum: 1
+          example: 2016
+        isbn:
+          type: string
+          minLength: 1
+          example: '9780133943030'
+        id:
+          type: integer
+          minimum: 1
+          example: 7
+        available:
+          type: boolean
+          example: true
+      required:
+      - title
+      - author
+      - year
+      - isbn
+      - id
+      - available
+    RequestInput:
+      type: object
+      additionalProperties: false
+      properties:
+        bookId:
+          type: integer
+          minimum: 1
+          example: 7
+        start:
+          type: string
+          minLength: 1
+          example: '2026-12-12'
+          format: date
+        end:
+          type: string
+          minLength: 1
+          example: '2026-12-19'
+          format: date
+      required:
+      - bookId
+      - start
+      - end
+    PendingRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        bookId:
+          type: integer
+          minimum: 1
+          example: 7
+        start:
+          type: string
+          minLength: 1
+          example: '2026-12-12'
+          format: date
+        end:
+          type: string
+          minLength: 1
+          example: '2026-12-19'
+          format: date
+        id:
+          type: integer
+          minimum: 1
+          example: 31
+        student:
+          type: string
+          minLength: 1
+          example: student01
+        status:
+          type: string
+          minLength: 1
+          example: Pending
+          enum:
+          - Pending
+      required:
+      - bookId
+      - start
+      - end
+      - id
+      - student
+      - status
+    ActiveLoan:
+      type: object
+      additionalProperties: false
+      properties:
+        bookId:
+          type: integer
+          minimum: 1
+          example: 7
+        start:
+          type: string
+          minLength: 1
+          example: '2026-12-12'
+          format: date
+        end:
+          type: string
+          minLength: 1
+          example: '2026-12-19'
+          format: date
+        id:
+          type: integer
+          minimum: 1
+          example: 45
+        requestId:
+          type: integer
+          minimum: 1
+          example: 31
+        student:
+          type: string
+          minLength: 1
+          example: student01
+        title:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+        approvedBy:
+          type: string
+          minLength: 1
+          example: employee01
+        status:
+          type: string
+          minLength: 1
+          example: OnLoan
+          enum:
+          - OnLoan
+        overdue:
+          type: boolean
+          example: false
+      required:
+      - bookId
+      - start
+      - end
+      - id
+      - requestId
+      - student
+      - title
+      - approvedBy
+      - status
+      - overdue
+    ReturnedLoan:
+      type: object
+      additionalProperties: false
+      properties:
+        bookId:
+          type: integer
+          minimum: 1
+          example: 7
+        start:
+          type: string
+          minLength: 1
+          example: '2026-12-12'
+          format: date
+        end:
+          type: string
+          minLength: 1
+          example: '2026-12-19'
+          format: date
+        id:
+          type: integer
+          minimum: 1
+          example: 45
+        requestId:
+          type: integer
+          minimum: 1
+          example: 31
+        student:
+          type: string
+          minLength: 1
+          example: student01
+        title:
+          type: string
+          minLength: 1
+          example: مهندسی نرم‌افزار
+        approvedBy:
+          type: string
+          minLength: 1
+          example: employee01
+        status:
+          type: string
+          minLength: 1
+          example: Returned
+          enum:
+          - Returned
+        returned:
+          type: string
+          minLength: 1
+          example: '2026-12-21'
+          format: date
+        receivedBy:
+          type: string
+          minLength: 1
+          example: employee01
+        lateDays:
+          type: integer
+          minimum: 0
+          example: 2
+      required:
+      - bookId
+      - start
+      - end
+      - id
+      - requestId
+      - student
+      - title
+      - approvedBy
+      - status
+      - returned
+      - receivedBy
+      - lateDays
+    Loan:
+      oneOf:
+      - $ref: '#/components/schemas/ActiveLoan'
+      - $ref: '#/components/schemas/ReturnedLoan'
+    StudentCount:
+      type: object
+      additionalProperties: false
+      properties:
+        count:
+          type: integer
+          minimum: 0
+          example: 1
+      required:
+      - count
+    GuestStats:
+      type: object
+      additionalProperties: false
+      properties:
+        students:
+          type: integer
+          minimum: 0
+          example: 1
+        books:
+          type: integer
+          minimum: 0
+          example: 5
+        totalLoans:
+          type: integer
+          minimum: 0
+          example: 1
+        activeLoans:
+          type: integer
+          minimum: 0
+          example: 0
+      required:
+      - students
+      - books
+      - totalLoans
+      - activeLoans
+    StudentStats:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: student01
+        totalLoans:
+          type: integer
+          minimum: 0
+          example: 1
+        activeLoans:
+          type: integer
+          minimum: 0
+          example: 0
+        overdue:
+          type: integer
+          minimum: 0
+          example: 0
+        lateReturns:
+          type: integer
+          minimum: 0
+          example: 1
+      required:
+      - username
+      - totalLoans
+      - activeLoans
+      - overdue
+      - lateReturns
+    Report:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          example: student01
+        totalLoans:
+          type: integer
+          minimum: 0
+          example: 1
+        activeLoans:
+          type: integer
+          minimum: 0
+          example: 0
+        overdue:
+          type: integer
+          minimum: 0
+          example: 0
+        lateReturns:
+          type: integer
+          minimum: 0
+          example: 1
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Loan'
+      required:
+      - username
+      - totalLoans
+      - activeLoans
+      - overdue
+      - lateReturns
+      - history
+    StudentRanking:
+      type: object
+      additionalProperties: false
+      properties:
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentStats'
+        topLate:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentStats'
+          maxItems: 10
+      required:
+      - students
+      - topLate
+    LoanStats:
+      type: object
+      additionalProperties: false
+      properties:
+        requests:
+          type: integer
+          minimum: 0
+          example: 1
+        totalLoans:
+          type: integer
+          minimum: 0
+          example: 1
+        meanDays:
+          type: number
+          minimum: 0
+          example: 9
+      required:
+      - requests
+      - totalLoans
+      - meanDays
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          minLength: 1
+          example: ورودی نامعتبر است.
+      required:
+      - error
+  responses:
+    E400:
+      description: ورودی نامعتبر است.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: ورودی نامعتبر است.
+    E401:
+      description: احراز هویت ناموفق بود.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: احراز هویت ناموفق بود.
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+            minLength: 1
+            example: Bearer
+    E403:
+      description: دسترسی به این عملیات مجاز نیست.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: دسترسی به این عملیات مجاز نیست.
+    E404:
+      description: منبع پیدا نشد.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: منبع پیدا نشد.
+    E409:
+      description: عملیات با وضعیت فعلی سازگار نیست.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: عملیات با وضعیت فعلی سازگار نیست.
+    E500:
+      description: خطای داخلی سرور رخ داد.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: خطای داخلی سرور رخ داد.
