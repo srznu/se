@@ -1,0 +1,69 @@
+@startuml
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 52
+skinparam ranksep 66
+hide circle
+title University Library  |  SRS Appendix D  |  Baseline
+
+entity manager #EAF4FF {
+  * username : TEXT <<PK>>
+  --
+  * password : TEXT
+}
+entity students #EAF4FF {
+  * id : INTEGER <<PK>>
+  --
+  * username : TEXT <<UNIQUE>>
+  * password : TEXT
+  * name : TEXT
+  * student_id : TEXT
+  * active : INTEGER
+}
+entity employees #EAF4FF {
+  * id : INTEGER <<PK>>
+  --
+  * username : TEXT <<UNIQUE>>
+  * password : TEXT
+  * name : TEXT
+  * active : INTEGER
+  * books_registered : INTEGER
+  * books_loaned_out : INTEGER
+  * books_received : INTEGER
+}
+entity books #EAF4FF {
+  * id : INTEGER <<PK>>
+  --
+  * title : TEXT
+  * author : TEXT
+  * publication_year : INTEGER
+  * isbn : TEXT
+  * registered_by : INTEGER <<FK>>
+}
+entity loan_requests #EAF4FF {
+  * id : INTEGER <<PK>>
+  --
+  * student_id : INTEGER <<FK>>
+  * book_id : INTEGER <<FK>>
+  * start_date : TEXT
+  * end_date : TEXT
+  * approved : INTEGER
+}
+entity loans #EAF4FF {
+  * id : INTEGER <<PK>>
+  --
+  * student_id : INTEGER <<FK>>
+  * book_id : INTEGER <<FK>>
+  * approved_by : INTEGER <<FK>>
+  * start_date : TEXT
+  * end_date : TEXT
+  return_date : TEXT
+}
+students ||--o{ loan_requests : submits
+employees ||--o{ books : registers
+books ||--o{ loan_requests : requested copy
+students ||--o{ loans : borrows
+books ||--o{ loans : loan history
+employees ||--o{ loans : approves
+note bottom of manager : Single account
+@enduml
