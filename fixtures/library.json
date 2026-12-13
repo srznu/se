@@ -1,0 +1,30 @@
+{
+  "today": "2026-12-12",
+  "manager": "manager01",
+  "students": [
+    {"username":"student01","name":"سارا رضایی","studentNumber":"0042","active":true},
+    {"username":"student02","name":"امین نوری","studentNumber":"0043","active":true},
+    {"username":"student03","name":"مینا کریمی","studentNumber":"0044","active":false}
+  ],
+  "employees": [
+    {"username":"employee01","name":"علی کریمی","registered":3,"approved":2,"received":0},
+    {"username":"employee02","name":"ندا احمدی","registered":2,"approved":0,"received":1}
+  ],
+  "books": [
+    {"id":7,"title":"مهندسی نرم‌افزار","author":"سامرویل","year":2016,"isbn":"9780133943030","available":true},
+    {"id":8,"title":"Software Engineering","author":"Sommerville","year":2016,"isbn":"0133943038","available":false},
+    {"id":9,"title":"Software Engineering","author":"Sommerville","year":2016,"isbn":"0133943038","available":true},
+    {"id":10,"title":"Software Engineering","author":"Sommerville","year":2015,"isbn":"test-10","available":true},
+    {"id":11,"title":"پایگاه داده","author":"احمدی","year":2016,"isbn":"test-11","available":true}
+  ],
+  "registeredBy":{"7":"employee01","8":"employee01","9":"employee01","10":"employee02","11":"employee02"},
+  "pending": [
+    {"id":28,"student":"student01","bookId":9,"start":"2026-12-11","end":"2026-12-15","status":"Pending"},
+    {"id":29,"student":"student02","bookId":9,"start":"2026-12-12","end":"2026-12-19","status":"Pending"},
+    {"id":30,"student":"student02","bookId":10,"start":"2026-12-09","end":"2026-12-16","status":"Pending"}
+  ],
+  "loans": [
+    {"id":43,"requestId":26,"student":"student02","bookId":8,"title":"Software Engineering","start":"2026-12-01","end":"2026-12-10","approvedBy":"employee01","status":"OnLoan","overdue":true},
+    {"id":44,"requestId":27,"student":"student02","bookId":11,"title":"پایگاه داده","start":"2026-12-02","end":"2026-12-05","approvedBy":"employee01","status":"Returned","returned":"2026-12-07","receivedBy":"employee02","lateDays":2}
+  ]
+}
