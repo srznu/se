@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: کتابخانه دانشگاه
-  version: 1.0.0
+  version: 1.0.1
   description: قرارداد هدف نسخهٔ ۱.۰. نقش مجاز در x-roles آمده است. هویت توکن باید با {u} یکسان باشد. تغییرات
     پیش از پاسخ موفق به صورت اتمی ذخیره می‌شوند. خطا وضعیت را تغییر نمی‌دهد.
 servers:
@@ -46,6 +46,11 @@ paths:
               username: student01
               password: demo-only
               role: student
+      x-acceptance-criteria:
+      - AC-02
+      - AC-05
+      - AC-25
+      - AC-26
   /students:
     post:
       operationId: register
@@ -68,7 +73,15 @@ paths:
         '400':
           $ref: '#/components/responses/E400'
         '409':
-          $ref: '#/components/responses/E409'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                duplicateUsername:
+                  value:
+                    error: نام کاربری در این نقش تکراری است.
         '500':
           $ref: '#/components/responses/E500'
       security: []
@@ -83,6 +96,9 @@ paths:
               name: سارا رضایی
               studentNumber: '402123456'
               password: demo-only
+      x-acceptance-criteria:
+      - AC-01
+      - AC-19
   /books:
     get:
       operationId: searchBooks
@@ -137,6 +153,11 @@ paths:
           type: string
           minLength: 1
           example: سامرویل
+      x-acceptance-criteria:
+      - AC-03
+      - AC-20
+      - AC-21
+      - AC-27
   /students/{u}/loan-requests:
     post:
       operationId: requestLoan
@@ -160,15 +181,48 @@ paths:
                 student: student01
                 status: Pending
         '400':
-          $ref: '#/components/responses/E400'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidDate:
+                  value:
+                    error: تاریخ معتبر نیست.
+                invalidRange:
+                  value:
+                    error: تاریخ پایان پیش از شروع است.
+                missing:
+                  value:
+                    error: اطلاعات درخواست کامل نیست.
         '401':
           $ref: '#/components/responses/E401'
         '403':
-          $ref: '#/components/responses/E403'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                inactive:
+                  value:
+                    error: حساب دانشجو غیرفعال است.
+                forbidden:
+                  value:
+                    error: دسترسی به این عملیات مجاز نیست.
         '404':
           $ref: '#/components/responses/E404'
         '409':
-          $ref: '#/components/responses/E409'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                unavailable:
+                  value:
+                    error: این نسخه در امانت است.
         '500':
           $ref: '#/components/responses/E500'
       x-roles:
@@ -192,6 +246,11 @@ paths:
               bookId: 7
               start: '2026-12-12'
               end: '2026-12-19'
+      x-acceptance-criteria:
+      - AC-04
+      - AC-05
+      - AC-13
+      - AC-21
   /students/{u}/loans:
     get:
       operationId: myLoans
@@ -240,6 +299,9 @@ paths:
           type: string
           minLength: 1
           example: student01
+      x-acceptance-criteria:
+      - AC-18
+      - AC-24
   /students/{u}/password:
     put:
       operationId: studentPassword
@@ -251,7 +313,18 @@ paths:
         '204':
           description: رمز تغییر کرد. پاسخ بدنه ندارد.
         '400':
-          $ref: '#/components/responses/E400'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                empty:
+                  value:
+                    error: رمز جدید الزامی است.
+                invalidCurrent:
+                  value:
+                    error: رمز فعلی درست نیست.
         '401':
           $ref: '#/components/responses/E401'
         '403':
@@ -278,6 +351,8 @@ paths:
             example:
               oldPassword: demo-only
               newPassword: new-demo-only
+      x-acceptance-criteria:
+      - AC-25
   /guest/students/count:
     get:
       operationId: studentCount
@@ -299,6 +374,9 @@ paths:
         '500':
           $ref: '#/components/responses/E500'
       security: []
+      x-acceptance-criteria:
+      - AC-07
+      - AC-19
   /guest/books:
     get:
       operationId: guestBooks
@@ -333,6 +411,8 @@ paths:
           type: string
           minLength: 1
           example: مهندسی نرم‌افزار
+      x-acceptance-criteria:
+      - AC-06
   /guest/statistics:
     get:
       operationId: guestStats
@@ -357,6 +437,8 @@ paths:
         '500':
           $ref: '#/components/responses/E500'
       security: []
+      x-acceptance-criteria:
+      - AC-07
   /employees/{u}/books:
     post:
       operationId: addBook
@@ -408,6 +490,8 @@ paths:
               author: سامرویل
               year: 2016
               isbn: '9780133943030'
+      x-acceptance-criteria:
+      - AC-27
   /employees/{u}/books/{id}:
     put:
       operationId: editBook
@@ -453,7 +537,7 @@ paths:
       - in: path
         name: id
         required: true
-        description: شناسهٔ عددی منبع پیش از پارامتر
+        description: شناسهٔ نسخهٔ کتاب
         schema:
           type: integer
           minimum: 1
@@ -466,6 +550,8 @@ paths:
               $ref: '#/components/schemas/BookChanges'
             example:
               title: عنوان تازه
+      x-acceptance-criteria:
+      - AC-27
   /employees/{u}/loan-requests/pending:
     get:
       operationId: pendingRequests
@@ -508,6 +594,11 @@ paths:
           type: string
           minLength: 1
           example: employee01
+      x-acceptance-criteria:
+      - AC-08
+      - AC-09
+      - AC-29
+      - AC-30
   /employees/{u}/loan-requests/{id}/approve:
     post:
       operationId: approveLoan
@@ -544,7 +635,21 @@ paths:
         '404':
           $ref: '#/components/responses/E404'
         '409':
-          $ref: '#/components/responses/E409'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                unavailable:
+                  value:
+                    error: این نسخه در امانت است.
+                alreadyApproved:
+                  value:
+                    error: درخواست قبلاً تأیید شده است.
+                outsideWindow:
+                  value:
+                    error: تاریخ شروع باید امروز یا دیروز باشد.
         '500':
           $ref: '#/components/responses/E500'
       x-roles:
@@ -561,11 +666,20 @@ paths:
       - in: path
         name: id
         required: true
-        description: شناسهٔ عددی منبع پیش از پارامتر
+        description: شناسهٔ درخواست امانت
         schema:
           type: integer
           minimum: 1
           example: 31
+      x-acceptance-criteria:
+      - AC-08
+      - AC-09
+      - AC-10
+      - AC-21
+      - AC-22
+      - AC-28
+      - AC-29
+      - AC-30
   /employees/{u}/loans/active:
     get:
       operationId: activeLoans
@@ -612,6 +726,8 @@ paths:
           type: string
           minLength: 1
           example: employee01
+      x-acceptance-criteria:
+      - AC-22
   /employees/{u}/loans/{id}/return:
     post:
       operationId: returnLoan
@@ -649,7 +765,15 @@ paths:
         '404':
           $ref: '#/components/responses/E404'
         '409':
-          $ref: '#/components/responses/E409'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                alreadyReturned:
+                  value:
+                    error: بازگشت این کتاب قبلاً ثبت شده است.
         '500':
           $ref: '#/components/responses/E500'
       x-roles:
@@ -666,11 +790,15 @@ paths:
       - in: path
         name: id
         required: true
-        description: شناسهٔ عددی منبع پیش از پارامتر
+        description: شناسهٔ امانت جاری
         schema:
           type: integer
           minimum: 1
           example: 45
+      x-acceptance-criteria:
+      - AC-11
+      - AC-23
+      - AC-28
   /employees/{u}/students/{s}/report:
     get:
       operationId: studentReport
@@ -734,6 +862,8 @@ paths:
           type: string
           minLength: 1
           example: student01
+      x-acceptance-criteria:
+      - AC-12
   /employees/{u}/students/{s}/active:
     put:
       operationId: setActive
@@ -790,6 +920,8 @@ paths:
               $ref: '#/components/schemas/Activation'
             example:
               active: false
+      x-acceptance-criteria:
+      - AC-13
   /employees/{u}/password:
     put:
       operationId: employeePassword
@@ -801,7 +933,18 @@ paths:
         '204':
           description: رمز تغییر کرد. پاسخ بدنه ندارد.
         '400':
-          $ref: '#/components/responses/E400'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                empty:
+                  value:
+                    error: رمز جدید الزامی است.
+                invalidCurrent:
+                  value:
+                    error: رمز فعلی درست نیست.
         '401':
           $ref: '#/components/responses/E401'
         '403':
@@ -828,6 +971,8 @@ paths:
             example:
               oldPassword: demo-only
               newPassword: new-demo-only
+      x-acceptance-criteria:
+      - AC-25
   /manager/employees:
     post:
       operationId: addEmployee
@@ -855,7 +1000,15 @@ paths:
         '403':
           $ref: '#/components/responses/E403'
         '409':
-          $ref: '#/components/responses/E409'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                duplicateUsername:
+                  value:
+                    error: نام کاربری در این نقش تکراری است.
         '500':
           $ref: '#/components/responses/E500'
       x-roles:
@@ -870,6 +1023,9 @@ paths:
               username: employee01
               name: علی کریمی
               password: demo-only
+      x-acceptance-criteria:
+      - AC-14
+      - AC-26
     get:
       operationId: employees
       tags:
@@ -901,6 +1057,10 @@ paths:
           $ref: '#/components/responses/E500'
       x-roles:
       - manager
+      x-acceptance-criteria:
+      - AC-10
+      - AC-14
+      - AC-28
   /manager/statistics/loans:
     get:
       operationId: loanStats
@@ -930,6 +1090,8 @@ paths:
           $ref: '#/components/responses/E500'
       x-roles:
       - manager
+      x-acceptance-criteria:
+      - AC-15
   /manager/statistics/students:
     get:
       operationId: studentStats
@@ -968,6 +1130,8 @@ paths:
           $ref: '#/components/responses/E500'
       x-roles:
       - manager
+      x-acceptance-criteria:
+      - AC-16
   /manager/password:
     put:
       operationId: managerPassword
@@ -979,7 +1143,18 @@ paths:
         '204':
           description: رمز تغییر کرد. پاسخ بدنه ندارد.
         '400':
-          $ref: '#/components/responses/E400'
+          description: نمونه‌های خطای این عملیات
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                empty:
+                  value:
+                    error: رمز جدید الزامی است.
+                invalidCurrent:
+                  value:
+                    error: رمز فعلی درست نیست.
         '401':
           $ref: '#/components/responses/E401'
         '403':
@@ -997,6 +1172,8 @@ paths:
             example:
               oldPassword: demo-only
               newPassword: new-demo-only
+      x-acceptance-criteria:
+      - AC-25
 components:
   securitySchemes:
     bearerAuth:
@@ -1122,6 +1299,7 @@ components:
           type: string
           minLength: 1
           example: '402123456'
+          description: شمارهٔ دانشگاهی متنی، مستقل از کلید داخلی.
         active:
           type: boolean
           example: true
@@ -1289,6 +1467,7 @@ components:
           minLength: 1
           example: '2026-12-19'
           format: date
+          description: برابر یا بعد از شروع. شرط امروز یا دیروز فقط در زمان تأیید بر شروع اعمال می‌شود.
       required:
       - bookId
       - start
@@ -1354,10 +1533,12 @@ components:
           type: integer
           minimum: 1
           example: 45
+          description: شناسهٔ امانت برای عملیات بازگشت.
         requestId:
           type: integer
           minimum: 1
           example: 31
+          description: شناسهٔ درخواست تأییدشده، برای هر امانت یکتا.
         student:
           type: string
           minLength: 1
@@ -1379,6 +1560,7 @@ components:
         overdue:
           type: boolean
           example: false
+          description: فقط اگر امروز پس از سررسید باشد درست است.
       required:
       - bookId
       - start
@@ -1412,10 +1594,12 @@ components:
           type: integer
           minimum: 1
           example: 45
+          description: شناسهٔ امانت برای عملیات بازگشت.
         requestId:
           type: integer
           minimum: 1
           example: 31
+          description: شناسهٔ درخواست تأییدشده، برای هر امانت یکتا.
         student:
           type: string
           minLength: 1
@@ -1443,10 +1627,12 @@ components:
           type: string
           minLength: 1
           example: employee01
+          description: نام کاربری کارمند دریافت‌کننده.
         lateDays:
           type: integer
           minimum: 0
           example: 2
+          description: اختلاف روز دریافت و پایان با حداقل صفر.
       required:
       - bookId
       - start
@@ -1519,10 +1705,12 @@ components:
           type: integer
           minimum: 0
           example: 0
+          description: تعداد امانت‌های جاری گذشته از سررسید.
         lateReturns:
           type: integer
           minimum: 0
           example: 1
+          description: تعداد بازگشت‌های با تأخیر مثبت، بدون امانت‌های باز.
       required:
       - username
       - totalLoans
@@ -1549,10 +1737,12 @@ components:
           type: integer
           minimum: 0
           example: 0
+          description: تعداد امانت‌های جاری گذشته از سررسید.
         lateReturns:
           type: integer
           minimum: 0
           example: 1
+          description: تعداد بازگشت‌های با تأخیر مثبت، بدون امانت‌های باز.
         history:
           type: array
           items:
@@ -1575,8 +1765,15 @@ components:
         topLate:
           type: array
           items:
-            $ref: '#/components/schemas/StudentStats'
+            allOf:
+            - $ref: '#/components/schemas/StudentStats'
+            - type: object
+              properties:
+                lateReturns:
+                  type: integer
+                  minimum: 1
           maxItems: 10
+          uniqueItems: true
       required:
       - students
       - topLate
