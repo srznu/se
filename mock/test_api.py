@@ -4,6 +4,21 @@ from server import create_app, spec, resolve, OAS30Validator
 
 
 class Contract(unittest.TestCase):
+    def test_swagger_docs_and_openapi_routes(self):
+        app = create_app()
+        client = app.test_client()
+
+        docs = client.get("/docs")
+        self.assertEqual(docs.status_code, 200)
+        self.assertIn(b"SwaggerUIBundle", docs.data)
+        self.assertIn(b"/openapi.yaml", docs.data)
+        self.assertIn(b"swagger-ui-dist@5.18.2", docs.data)
+
+        contract = client.get("/openapi.yaml")
+        self.assertEqual(contract.status_code, 200)
+        self.assertIn(b"openapi: 3.0.3", contract.data)
+        self.assertEqual(contract.mimetype, "application/yaml")
+
     def test_workflow(self):
         app = create_app()
         routes = {
